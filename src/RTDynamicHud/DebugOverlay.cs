@@ -10,7 +10,7 @@ namespace RTDynamicHud
 
         private GUIStyle m_Style;
 
-        internal Panel[] Panels;
+        internal HudController Controller;
 
         private void Awake()
         {
@@ -19,10 +19,12 @@ namespace RTDynamicHud
 
         private void OnGUI()
         {
-            if (Panels == null || Event.current.type != EventType.Repaint)
+            if (Controller == null || Event.current.type != EventType.Repaint)
             {
                 return;
             }
+            Panel[] panels = Controller.Panels;
+            bool canReveal = Main.Settings.RevealOnHover;
             if (m_Style == null)
             {
                 m_Style = new GUIStyle(GUI.skin.label) { wordWrap = false };
@@ -31,28 +33,35 @@ namespace RTDynamicHud
             m_Style.fontSize = Mathf.Max(12, Screen.height / 90);
             float line = m_Style.fontSize * 1.5f;
 
-            var list = new Rect(Screen.width * 0.02f, Screen.height * 0.3f, line * 32f, line * (Panels.Length + 1));
+            var list = new Rect(Screen.width * 0.02f, Screen.height * 0.3f, line * 32f, line * (panels.Length + 2));
             Fill(list, new Color(0f, 0f, 0f, 0.6f));
             Vector3 mouse = Input.mousePosition;
-            GUI.Label(new Rect(list.x + 8f, list.y, list.width, line), "Green: reveals. Orange: keeps. Mouse "
-                + mouse.x.ToString("0") + ", " + mouse.y.ToString("0"), m_Style);
+            GUI.Label(new Rect(list.x + 8f, list.y, list.width, line), (canReveal ? "Green: reveals. " : "")
+                + "Orange: keeps. Mouse " + mouse.x.ToString("0") + ", " + mouse.y.ToString("0"), m_Style);
+            GUI.Label(new Rect(list.x + 8f, list.y + line, list.width, line), "Reveal on hover: "
+                + (canReveal ? "on" : "off") + (Controller.AutoHidePending
+                    ? ". Auto-hide in " + Mathf.Max(0f, Controller.AutoHideRemaining).ToString("0.0") + " s"
+                    : ""), m_Style);
 
-            for (int i = 0; i < Panels.Length; i++)
+            for (int i = 0; i < panels.Length; i++)
             {
-                Panel panel = Panels[i];
+                Panel panel = panels[i];
                 string state = panel.View == null ? "not found"
                     : !panel.View.gameObject.activeInHierarchy ? "off (game)"
                     : panel.HasZones ? panel.Weight.ToString("0.00")
                     : panel.Weight.ToString("0.00") + ", nothing on screen";
-                GUI.Label(new Rect(list.x + 8f, list.y + line * (i + 1), list.width, line),
+                GUI.Label(new Rect(list.x + 8f, list.y + line * (i + 2), list.width, line),
                     panel.Name + ": " + state + " (" + panel.Reason + ")", m_Style);
                 if (!panel.HasZones)
                 {
                     continue;
                 }
                 Outline(panel.KeepZone, s_Keep);
-                Outline(panel.RevealZone, s_Reveal);
-                Rect zone = ToGui(panel.RevealZone);
+                if (canReveal)
+                {
+                    Outline(panel.RevealZone, s_Reveal);
+                }
+                Rect zone = ToGui(canReveal ? panel.RevealZone : panel.KeepZone);
                 GUI.Label(new Rect(Mathf.Clamp(zone.x + 6f, 0f, Screen.width - line * 10f), Mathf.Max(0f, zone.y),
                     line * 20f, line), panel.Name, m_Style);
             }

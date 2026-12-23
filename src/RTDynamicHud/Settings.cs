@@ -10,7 +10,10 @@ namespace RTDynamicHud
         AlwaysHidden
     }
 
-    /// <summary>Saved by UMM as Settings.xml in the mod's folder.</summary>
+    /// <summary>
+    /// Saved by UMM as Settings.xml in the mod's folder. A field missing from an older file keeps
+    /// the default given here, because XmlSerializer runs the constructor first.
+    /// </summary>
     public class Settings : UnityModManager.ModSettings
     {
         public PanelMode Menu = PanelMode.Auto;
@@ -20,6 +23,12 @@ namespace RTDynamicHud
         public PanelMode CombatLog = PanelMode.Auto;
 
         public KeyBinding ToggleKey = new KeyBinding { keyCode = KeyCode.G };
+
+        /// <summary>Seconds without the mouse on a panel before "show everything" ends; 0 = never.</summary>
+        public float HotkeyAutoHide = 10f;
+
+        /// <summary>Off: the mouse only keeps panels that are already showing.</summary>
+        public bool RevealOnHover = false;
 
         public float FadeDelay = 2f;
         public float CombatLinger = 10f;

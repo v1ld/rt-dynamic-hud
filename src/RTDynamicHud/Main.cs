@@ -108,12 +108,15 @@ namespace RTDynamicHud
             GUILayout.Label("Show everything on/off", GUILayout.Width(260f));
             UnityModManager.UI.DrawKeybinding(ref s.ToggleKey, "Show everything key");
             GUILayout.EndHorizontal();
+            s.HotkeyAutoHide = Slider("Auto-hide after hotkey (s)", s.HotkeyAutoHide, 0f, 60f, 1f, "never");
+            s.RevealOnHover = GUILayout.Toggle(s.RevealOnHover,
+                " Reveal on mouse hover (when off, the mouse only keeps panels that are already showing)");
 
             GUILayout.Space(10f);
             s.FadeDelay = Slider("Stay after mouse / open log (s)", s.FadeDelay, 0f, 10f, 0.25f);
             s.CombatLinger = Slider("Stay after combat (s)", s.CombatLinger, 0f, 60f, 1f);
             s.CargoReveal = Slider("Menu bar on new cargo (s)", s.CargoReveal, 0f, 30f, 1f);
-            s.HoverMargin = Slider("Hover margin (px at 2160p)", s.HoverMargin, 0f, 200f, 4f);
+            s.HoverMargin = Slider("Mouse margin (px at 2160p)", s.HoverMargin, 0f, 200f, 4f);
             s.FadeIn = Slider("Fade in (s)", s.FadeIn, 0f, 2f, 0.05f);
             s.FadeOut = Slider("Fade out (s)", s.FadeOut, 0f, 2f, 0.05f);
 
@@ -131,12 +134,13 @@ namespace RTDynamicHud
             return (PanelMode)selected;
         }
 
-        private static float Slider(string label, float value, float min, float max, float step)
+        private static float Slider(string label, float value, float min, float max, float step,
+            string zero = null)
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, GUILayout.Width(260f));
             float moved = GUILayout.HorizontalSlider(value, min, max, GUILayout.Width(300f));
-            GUILayout.Label(value.ToString("0.##"), GUILayout.Width(60f));
+            GUILayout.Label(zero != null && value <= 0f ? zero : value.ToString("0.##"), GUILayout.Width(60f));
             GUILayout.EndHorizontal();
             // Only snap when moved, so a value typed into Settings.xml survives.
             return Mathf.Approximately(moved, value) ? value : Mathf.Round(moved / step) * step;

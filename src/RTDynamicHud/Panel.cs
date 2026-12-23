@@ -284,10 +284,11 @@ namespace RTDynamicHud
 
         // ---- hover zones ----
 
-        internal bool IsHovered(Vector2 mouse)
+        /// <param name="canReveal">Whether a hidden panel reacts to the mouse at all.</param>
+        internal bool IsHovered(Vector2 mouse, bool canReveal)
         {
             // Hysteresis: a panel that is showing holds on to a larger area than reveals it.
-            return HasZones && (Weight > 0f ? KeepZone : RevealZone).Contains(mouse);
+            return HasZones && (Weight > 0f ? KeepZone.Contains(mouse) : canReveal && RevealZone.Contains(mouse));
         }
 
         internal void UpdateZones(float margin)

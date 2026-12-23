@@ -41,6 +41,8 @@ namespace RTDynamicHud
 
         private DebugOverlay m_Overlay;
         private bool m_ShowAll;
+        private float m_ShowAllUsedAt;
+        private bool m_DragFromPanel;
         private bool m_WasInCombat;
         private float m_CombatUntil;
         private float m_CargoUntil;
@@ -53,11 +55,17 @@ namespace RTDynamicHud
 
         internal Panel[] Panels { get; private set; }
 
+        /// <summary>Whether "show everything" is on and will end by itself.</summary>
+        internal bool AutoHidePending => m_ShowAll && Main.Settings.HotkeyAutoHide > 0f;
+
+        /// <summary>Only meaningful while AutoHidePending.</summary>
+        internal float AutoHideRemaining => m_ShowAllUsedAt + Main.Settings.HotkeyAutoHide - Time.unscaledTime;
+
         private void Awake()
         {
             Panels = new[] { m_Menu, m_SettingsButtons, m_ActionBar, m_Party, m_CombatLog };
             m_Overlay = gameObject.AddComponent<DebugOverlay>();
-            m_Overlay.Panels = Panels;
+            m_Overlay.Controller = this;
             m_Overlay.enabled = false;
         }
 
@@ -162,15 +170,21 @@ namespace RTDynamicHud
                 {
                     return;
                 }
-                m_ShowAll = !m_ShowAll;
-                if (Main.Settings.LogChanges)
-                {
-                    Main.Log("Show everything: " + (m_ShowAll ? "on" : "off"));
-                }
+                SetShowAll(!m_ShowAll, "key");
             }
             catch (Exception e)
             {
                 OnError(e);
+            }
+        }
+
+        private void SetShowAll(bool on, string cause)
+        {
+            m_ShowAll = on;
+            m_ShowAllUsedAt = Time.unscaledTime;
+            if (Main.Settings.LogChanges)
+            {
+                Main.Log("Show everything: " + (on ? "on, " : "off, ") + cause);
             }
         }
 
@@ -263,12 +277,24 @@ namespace RTDynamicHud
                 || ui.CurrentServiceWindow != ServiceWindowsType.None ? "window open" : null;
             string cargoReason = now < m_CargoUntil ? "new cargo" : null;
             string logReason = LogReason(now);
+            m_DragFromPanel &= Input.GetMouseButton(0);
 
             Decide(m_Menu, windowReason ?? cargoReason);
             Decide(m_SettingsButtons, windowReason);
             Decide(m_ActionBar, combatReason);
             Decide(m_Party, windowReason ?? combatReason, windowReason);
             Decide(m_CombatLog, combatReason ?? logReason);
+
+            // After Decide, which notes whether the mouse is using a panel. Combat and the other
+            // triggers are not affected: this ends only what the key began.
+            if (m_DragFromPanel)
+            {
+                m_ShowAllUsedAt = now;
+            }
+            if (AutoHidePending && AutoHideRemaining <= 0f)
+            {
+                SetShowAll(false, "not used");
+            }
 
             float deltaTime = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             for (int i = 0; i < Panels.Length; i++)
@@ -295,12 +321,19 @@ namespace RTDynamicHud
             }
 
             float now = Time.unscaledTime;
-            bool hovered = Application.isFocused && panel.IsHovered(Input.mousePosition);
+            bool hovered = Application.isFocused && panel.IsHovered(Input.mousePosition, settings.RevealOnHover);
             // A drag that began on the panel, such as resizing the log, may leave its zone.
             bool dragging = now < panel.HoverUntil && Input.GetMouseButton(0);
             if (hovered || dragging)
             {
                 panel.HoverUntil = now + settings.FadeDelay;
+            }
+            if (hovered)
+            {
+                m_ShowAllUsedAt = now;
+                // Stricter than above: holding the button to walk just after leaving a panel must
+                // not stop the countdown.
+                m_DragFromPanel |= Input.GetMouseButtonDown(0);
             }
 
             if (m_ShowAll)

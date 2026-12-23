@@ -5,25 +5,31 @@ HUD panels while you explore, to protect OLED screens from burn-in, and brings
 them back when you need them. Mouse and keyboard interface only; in controller
 mode it does nothing.
 
-Version 1.0.0 was written against game build 1.7.2.2549 and passed a first
-round of in-game testing on that build. The states listed under known
-limitations are still untested.
+Version 1.1.0 is written against game build 1.7.2.2549. Version 1.0.0 was played
+on that build; the hover and auto-hide changes in 1.1.0 have not been tested in
+game yet, nor have the states listed under known limitations.
 
 ## What it does
 
 | Panel | Shown when |
 |---|---|
-| Action bar, with the current unit, End Turn, momentum and veil | turn-based combat, targeting an ability, a while after combat, mouse |
+| Action bar, with the current unit, End Turn, momentum and veil | turn-based combat, targeting an ability, a while after combat, key |
 | Party portraits | the same, and while a full-screen window is open |
-| Combat log and its button | turn-based combat, targeting an ability, a while after combat, mouse, while the log is open |
-| Menu bar | mouse, a full-screen window, loot sent to cargo |
-| Settings and pause buttons | mouse, a full-screen window |
+| Combat log and its button | turn-based combat, targeting an ability, a while after combat, key, while the log is open |
+| Menu bar | key, a full-screen window, loot sent to cargo |
+| Settings and pause buttons | key, a full-screen window |
 
-- **Mouse**: move it to where the panel is. For the action bar, that is the
-  lower part of the bar at the bottom edge. The panel stays until the mouse has
-  been away for a moment.
-- **G** shows everything, and G again returns to automatic. It is ignored while
-  you type or while the Unity Mod Manager window is open.
+- **G**, the key in the table, shows everything, and G again returns to
+  automatic. It also returns by itself once the mouse has not been on a panel for
+  10 seconds. It is ignored while you type or while the Unity Mod Manager window
+  is open.
+- **Mouse**: a panel that is showing, for whatever reason, stays while the mouse
+  is on it and for a moment after, also when you press G to hide it.
+- **Reveal on mouse hover** is optional and off by default. When on, moving the
+  mouse to where a hidden panel is also shows it. For the action bar, that is the
+  lower part of the bar at the bottom edge. It is off because the mouse goes there
+  all the time for other reasons: clicking to move the character low or high on
+  the screen, and pushing the screen edges to pan the camera.
 - **Combat log hotkey** (the game's own): opens the log and shows it. It stays
   for as long as it is open, also after combat, so close it with the same hotkey
   or its button to let it hide again. If the panel is set to Always hidden, the
@@ -40,12 +46,18 @@ In the Unity Mod Manager window (Ctrl+F10):
 - For each panel: **Auto**, **Always shown** (the mod leaves it alone) or
   **Always hidden** (portraits still appear in full-screen windows).
 - The show everything key.
+- **Auto-hide after hotkey** (10 seconds): how long the mouse must be away from
+  all panels set to Auto before show everything ends. 0 means never, so that only
+  the key ends it.
+- **Reveal on mouse hover** (off).
 - Seconds to stay after the mouse leaves or the combat log closes (2), after
   combat (10) and on new cargo (5).
-- Hover margin (24 pixels at a height of 2160, scaled for other screens) and
+- Mouse margin around the panels (24 pixels at a height of 2160, scaled for other
+  screens; it also counts for keeping a panel, so it matters with hover off) and
   fade times (0.15 in, 0.4 out).
-- **Debug overlay**: draws the hover zones, green to reveal and orange to keep,
-  and lists each panel's state and the reason for it.
+- **Debug overlay**: draws the mouse zones, orange to keep and, with hover on, green
+  to reveal. It lists each panel's state and the reason for it, whether hover is
+  on, and the auto-hide countdown while it runs.
 - **Log state changes**: writes them to the Unity Mod Manager log.
 
 Switching the mod off restores the HUD.
