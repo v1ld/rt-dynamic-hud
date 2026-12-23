@@ -1,0 +1,9 @@
+{
+  "Id": "RTHudDump",
+  "DisplayName": "RT HUD Dump (diagnostic)",
+  "Author": "v1ld",
+  "Version": "0.1.0",
+  "ManagerVersion": "0.22.15",
+  "AssemblyName": "RTHudDump.dll",
+  "EntryMethod": "RTHudDump.Main.Load"
+}

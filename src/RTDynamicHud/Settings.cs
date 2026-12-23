@@ -1,0 +1,54 @@
+using UnityEngine;
+using UnityModManagerNet;
+
+namespace RTDynamicHud
+{
+    public enum PanelMode
+    {
+        Auto,
+        AlwaysShown,
+        AlwaysHidden
+    }
+
+    /// <summary>Saved by UMM as Settings.xml in the mod's folder.</summary>
+    public class Settings : UnityModManager.ModSettings
+    {
+        public PanelMode Menu = PanelMode.Auto;
+        public PanelMode SettingsButtons = PanelMode.Auto;
+        public PanelMode ActionBar = PanelMode.Auto;
+        public PanelMode Party = PanelMode.Auto;
+        public PanelMode CombatLog = PanelMode.Auto;
+
+        public KeyBinding ToggleKey = new KeyBinding { keyCode = KeyCode.G };
+
+        public float FadeDelay = 2f;
+        public float CombatLinger = 10f;
+        public float CargoReveal = 5f;
+        public float FadeIn = 0.15f;
+        public float FadeOut = 0.4f;
+
+        /// <summary>Pixels at a screen height of 2160; scaled for other heights.</summary>
+        public float HoverMargin = 24f;
+
+        public bool DebugOverlay;
+        public bool LogChanges;
+
+        public override void Save(UnityModManager.ModEntry modEntry)
+        {
+            Save(this, modEntry);
+        }
+
+        public PanelMode ModeOf(PanelId id)
+        {
+            switch (id)
+            {
+                case PanelId.Menu: return Menu;
+                case PanelId.SettingsButtons: return SettingsButtons;
+                case PanelId.ActionBar: return ActionBar;
+                case PanelId.Party: return Party;
+                case PanelId.CombatLog: return CombatLog;
+                default: return PanelMode.AlwaysShown;
+            }
+        }
+    }
+}
