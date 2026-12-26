@@ -1,20 +1,20 @@
-# RT Dynamic HUD
+# Dynamic HUD
 
 A Unity Mod Manager mod for Warhammer 40,000: Rogue Trader. It hides the static
 HUD panels while you explore, to protect OLED screens from burn-in, and brings
 them back when you need them. Mouse and keyboard interface only; in controller
 mode it does nothing.
 
-Version 1.1.0 is written against game build 1.7.2.2549. Version 1.0.0 was played
-on that build; the hover and auto-hide changes in 1.1.0 have not been tested in
-game yet, nor have the states listed under known limitations.
+Version 1.1.0 is written against game build 1.7.2.2549 and has been played on
+that build, on a 5120x2160 desktop and on a Steam Deck with mouse and keyboard
+bindings. The states listed under known limitations are still untested.
 
 ## What it does
 
 | Panel | Shown when |
 |---|---|
 | Action bar, with the current unit, End Turn, momentum and veil | turn-based combat, targeting an ability, a while after combat, key |
-| Party portraits | the same, and while a full-screen window is open |
+| Party portraits | the same, while a full-screen window is open, and for a while after you select characters |
 | Combat log and its button | turn-based combat, targeting an ability, a while after combat, key, while the log is open |
 | Menu bar | key, a full-screen window, loot sent to cargo |
 | Settings and pause buttons | key, a full-screen window |
@@ -52,6 +52,10 @@ In the Unity Mod Manager window (Ctrl+F10):
 - **Reveal on mouse hover** (off).
 - Seconds to stay after the mouse leaves or the combat log closes (2), after
   combat (10) and on new cargo (5).
+- **Portraits on selecting characters** (3 seconds): how long the portraits show
+  after you select one character, several or the whole party, also when you
+  select the same ones again. Selections the game makes by itself do not count.
+  0 turns this off.
 - Mouse margin around the panels (24 pixels at a height of 2160, scaled for other
   screens; it also counts for keeping a panel, so it matters with hover off) and
   fade times (0.15 in, 0.4 out).
@@ -69,8 +73,7 @@ Switching the mod off restores the HUD.
 - While portraits are hidden, barks also ignore the game's own hide-interface
   presets (Ctrl+F11).
 
-Not tested: an open combat log, a party of two or more, the enemy turn, ability
-targeting outside combat, space, and the Steam Deck's resolution.
+Not tested: a party of two or more, ability targeting outside combat, and space.
 
 ## Build
 
@@ -112,3 +115,7 @@ Needs the .NET 8 SDK and a directory holding the game's managed DLLs plus
 
 Copy `dist/RTHudDump/` to
 `<LocalLow>/Owlcat Games/Warhammer 40000 Rogue Trader/UnityModManager/RTHudDump/`.
+
+## Licence
+
+MIT; see `LICENSE`.

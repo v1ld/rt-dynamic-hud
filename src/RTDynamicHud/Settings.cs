@@ -33,6 +33,9 @@ namespace RTDynamicHud
         public float FadeDelay = 2f;
         public float CombatLinger = 10f;
         public float CargoReveal = 5f;
+
+        /// <summary>Seconds the portraits show after the player selects characters; 0 = off.</summary>
+        public float SelectionReveal = 3f;
         public float FadeIn = 0.15f;
         public float FadeOut = 0.4f;
 

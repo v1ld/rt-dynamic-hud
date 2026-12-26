@@ -1,8 +1,8 @@
 {
   "Id": "RTDynamicHud",
-  "DisplayName": "RT Dynamic HUD",
+  "DisplayName": "Dynamic HUD",
   "Author": "v1ld",
-  "Version": "1.1.0",
+  "Version": "1.2.0",
   "ManagerVersion": "0.22.15",
   "AssemblyName": "RTDynamicHud.dll",
   "EntryMethod": "RTDynamicHud.Main.Load"

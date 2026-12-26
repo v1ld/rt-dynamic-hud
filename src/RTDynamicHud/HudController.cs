@@ -27,6 +27,9 @@ namespace RTDynamicHud
         private const float ErrorPauseSeconds = 5f;
         private const int MaxErrors = 5;
 
+        /// <summary>A selection this soon after a key or button counts as the player's own.</summary>
+        private const float InputWindowSeconds = 0.5f;
+
         private static readonly FieldInfo s_ActionBar = AccessTools.Field(typeof(SurfaceHUDPCView), "m_ActionBarView");
         private static readonly FieldInfo s_Party = AccessTools.Field(typeof(SurfaceHUDPCView), "m_PartyPCView");
         private static readonly FieldInfo s_CombatLog = AccessTools.Field(typeof(SurfaceHUDPCView), "m_CombatLogPCView");
@@ -46,6 +49,8 @@ namespace RTDynamicHud
         private bool m_WasInCombat;
         private float m_CombatUntil;
         private float m_CargoUntil;
+        private float m_SelectionUntil;
+        private float m_LastInputAt = -100f;
         private float m_LogUntil;
         private BoolReactiveProperty m_LogPinned;
         private float m_NextSearch;
@@ -142,6 +147,26 @@ namespace RTDynamicHud
         }
 
         /// <summary>
+        /// The game also selects by itself: on loading, at the start of a turn, after a dialogue.
+        /// Those must not reveal the portraits, so only a selection that follows input counts.
+        /// </summary>
+        internal void OnUnitSelected()
+        {
+            float now = Time.unscaledTime;
+            // The game handles a key in the frame it goes down, which can be before our Update
+            // has seen it, so ask the keyboard directly as well.
+            bool input = Input.anyKey || now - m_LastInputAt <= InputWindowSeconds;
+            if (Main.Settings.SelectionReveal > 0f && input)
+            {
+                m_SelectionUntil = now + Main.Settings.SelectionReveal;
+            }
+            else if (Main.Settings.LogChanges && Main.Settings.SelectionReveal > 0f)
+            {
+                Main.Log("Selection without input: ignored");
+            }
+        }
+
+        /// <summary>
         /// The log's hotkey and its button both just flip the view's IsPinned, which is the log's
         /// open state. Showing the panel for as long as it is open means that the hotkey never
         /// closes a log that cannot be seen.
@@ -158,6 +183,11 @@ namespace RTDynamicHud
 
         private void Update()
         {
+            // Held counts too: a drag box selects on release, when nothing is "down" any more.
+            if (Input.anyKey)
+            {
+                m_LastInputAt = Time.unscaledTime;
+            }
             try
             {
                 KeyBinding key = Main.Settings.ToggleKey;
@@ -277,12 +307,13 @@ namespace RTDynamicHud
                 || ui.CurrentServiceWindow != ServiceWindowsType.None ? "window open" : null;
             string cargoReason = now < m_CargoUntil ? "new cargo" : null;
             string logReason = LogReason(now);
+            string selectionReason = now < m_SelectionUntil ? "selection" : null;
             m_DragFromPanel &= Input.GetMouseButton(0);
 
             Decide(m_Menu, windowReason ?? cargoReason);
             Decide(m_SettingsButtons, windowReason);
             Decide(m_ActionBar, combatReason);
-            Decide(m_Party, windowReason ?? combatReason, windowReason);
+            Decide(m_Party, windowReason ?? combatReason ?? selectionReason, windowReason);
             Decide(m_CombatLog, combatReason ?? logReason);
 
             // After Decide, which notes whether the mouse is using a panel. Combat and the other

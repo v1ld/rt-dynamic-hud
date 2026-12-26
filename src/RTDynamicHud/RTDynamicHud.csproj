@@ -5,12 +5,12 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>RTDynamicHud</AssemblyName>
     <RootNamespace>RTDynamicHud</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>
     <ImplicitUsings>disable</ImplicitUsings>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <!-- The SDK's git reader fails on SHA-256 repositories such as this one. -->
+    <!-- Not needed, and the SDK git reader fails on SHA-256 git repositories. -->
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
 
     <!-- Directory with the game's managed DLLs plus UnityModManager.dll.

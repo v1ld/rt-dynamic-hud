@@ -116,6 +116,7 @@ namespace RTDynamicHud
             s.FadeDelay = Slider("Stay after mouse / open log (s)", s.FadeDelay, 0f, 10f, 0.25f);
             s.CombatLinger = Slider("Stay after combat (s)", s.CombatLinger, 0f, 60f, 1f);
             s.CargoReveal = Slider("Menu bar on new cargo (s)", s.CargoReveal, 0f, 30f, 1f);
+            s.SelectionReveal = Slider("Portraits on selecting characters (s)", s.SelectionReveal, 0f, 30f, 1f, "off");
             s.HoverMargin = Slider("Mouse margin (px at 2160p)", s.HoverMargin, 0f, 200f, 4f);
             s.FadeIn = Slider("Fade in (s)", s.FadeIn, 0f, 2f, 0.05f);
             s.FadeOut = Slider("Fade out (s)", s.FadeOut, 0f, 2f, 0.05f);

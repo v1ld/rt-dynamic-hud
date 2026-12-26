@@ -10,7 +10,7 @@
     <DebugType>none</DebugType>
     <ImplicitUsings>disable</ImplicitUsings>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <!-- The SDK's git reader fails on SHA-256 repositories such as this one. -->
+    <!-- Not needed, and the SDK git reader fails on SHA-256 git repositories. -->
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
 
     <!-- Directory with the game's managed DLLs plus UnityModManager.dll.
